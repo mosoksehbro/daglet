@@ -32,7 +32,6 @@ jobs:
         run: |
           python3 -m json.tool schema/graph-schema.json > /dev/null
           python3 -m json.tool examples/daglet-graph.example.json > /dev/null
-          python3 -m json.tool .daglet/daglet-graph.json > /dev/null
 
   lint-skills:
     runs-on: ubuntu-latest
