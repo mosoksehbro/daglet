@@ -1,49 +1,50 @@
 # daglet
 
-> **[English](README.md)** | [Bahasa Indonesia](README.id.md)
+**[English](README.md)** | [Bahasa Indonesia](README.id.md)
 
-> Security-hardened CI/CD knowledge graph & workflow architect for **Web, Mobile, and Desktop** repositories across any language.
+CI/CD knowledge graph and workflow architect for **Web, Mobile, and Desktop** repositories.
 
-`daglet` is a reusable AI Agent Skill designed for public and private repositories. Instead of blindly generating monolithic YAML files, `daglet` performs **progressive discovery**, normalizes your pipeline into a **Directed Acyclic Graph (`daglet-graph.json`)**, audits security & cost violations using deterministic Rule IDs, and outputs actionable, SHA-pinned workflows.
+`daglet` is an AI Agent Skill for public and private repositories. It scans your repo incrementally, maps your pipeline into a Directed Acyclic Graph (`daglet-graph.json`), checks security and cost rules using deterministic Rule IDs, and generates SHA-pinned workflows.
 
-## Why `daglet`? (Measurable Engineering Impact)
+## Why `daglet`?
 
-Across multi-repo and monorepo teams, CI/CD pipelines silently drain budget and engineering hours through unpruned triggers, mis-tiered runners (Windows `2x`, macOS `10x` vs Linux `1x`), and copy-pasted YAML with unpinned actions.
+In multi-repo and monorepo setups, CI/CD costs and review delays usually come from unfiltered triggers, expensive runners (Windows `2x`, macOS `10x` vs Linux `1x`), and copied YAML with unpinned actions.
 
-| Dimension | Without `daglet` | With `daglet` Suite | Expected Impact |
+| Area | Without `daglet` | With `daglet` | Typical Impact |
 | :--- | :--- | :--- | :--- |
-| **Pipeline Audit & Security** | 2–4 hrs manual YAML review; unpinned `@v4` actions & wide tokens | Automated graph scan against deterministic `SEC-*` / `OPT-*` / `REL-*` rules | **< 2 min** full audit; zero unpinned actions (`SEC-05`) |
-| **Repo Onboarding** | 1–2 days per new/legacy service to standardize CI/CD | `daglet-onboard` generates profile, hardened YAML & `PIPELINE_RUNBOOK.md` | **< 15 min** standardized setup across teams |
-| **CI Failure Triage** | 15–30 min context-switching per red build | `daglet-doctor` traces graph dependencies & outputs minimal safe diff | **60–75% faster** root-cause diagnosis |
-| **Runner Cost & PR Speed** | Full monorepo & `tier-10x` macOS jobs triggered on every draft push | `daglet-finops` enforces `REL-01`, `OPT-01`, caching & tier offloading | **30–60% lower** monthly runner minutes |
-| **Production Releases** | Manual checklists, missed secrets, or missing rollback paths | `daglet-release` hard-blocks on critical risks or `MISSING` secrets | **~80% fewer** misconfiguration deploy incidents |
+| **Pipeline Audit** | 2-4 hrs manual YAML review; unpinned `@v4` actions and broad tokens | Automated graph audit against `SEC-*`, `OPT-*`, and `REL-*` rules | **< 2 min** audit; zero unpinned actions (`SEC-05`) |
+| **Repo Onboarding** | 1-2 days per repo to standardize CI/CD | `daglet-onboard` builds profile, hardened YAML, and `PIPELINE_RUNBOOK.md` | **< 15 min** standardized setup |
+| **CI Failure Triage** | 15-30 min reading logs per red build | `daglet-doctor` traces graph dependencies and outputs a minimal diff | **60-75% faster** root-cause triage |
+| **Runner Cost & Speed** | Full monorepo and `tier-10x` macOS jobs run on every draft push | `daglet-finops` applies `REL-01`, `OPT-01`, caching, and tier offloading | **30-60% fewer** monthly runner minutes |
+| **Production Releases** | Manual checklists, missed secrets, or no rollback path | `daglet-release` blocks on critical violations or `MISSING` secrets | **~80% fewer** misconfig deploy failures |
 
-**Who it's built for:**
-- **Engineering Leaders / CTOs**: Standardize CI/CD security and runner cost governance across Web, Mobile, and Desktop repos without hiring a dedicated DevOps team per squad.
-- **Tech Leads / EMs**: Give every repo a visual pipeline graph, `PIPELINE_RUNBOOK.md`, and objective Go/No-Go release gates.
-- **Software Engineers**: Stop debugging cryptic YAML—diagnose red builds with `daglet-doctor` and ship safely with `daglet-release`.
+Who uses it:
+- **Engineering Leaders / CTOs**: Standardize CI/CD security and runner cost controls across Web, Mobile, and Desktop repos.
+- **Tech Leads / EMs**: Give every repo a visual pipeline graph, `PIPELINE_RUNBOOK.md`, and objective release gates.
+- **Software Engineers**: Diagnose red builds with `/daglet doctor` and verify production releases with `/daglet release`.
 
 ## Key Features
-- **Structured Graph Output**: Generates `daglet-graph.json`, `GRAPH_REPORT.md` (God Nodes, Blast Radius, Violation Scores), Mermaid diagram, interactive `graph.html` template, and `SECRETS_MATRIX.md`.
-- **Cross-Platform & Polyglot**: Supports Web/Backend (Node/TS, PHP/Laravel, Python, Go, Docker), Mobile (Flutter, React Native, Native Android/iOS), Desktop (Tauri, Electron, .NET/Qt), and graceful `GENERIC_ADAPTER` fallback for unknown stacks.
-- **Secure-by-Default for Public Repos**: Built-in guards against secret leakage (`SEC-04`), unpinned actions (`SEC-05`), script injection (`SEC-06`), fork PR abuse (`SEC-07`), and prompt injection (`SEC-08`).
-- **Cost & Token Efficient**: Progressive scanning (strict ignore list), lazy-loaded platform rules, and explicit runner cost tiering (`tier-1x` Ubuntu, `tier-2x` Windows, `tier-10x` macOS).
+- **Structured Graph Output**: Produces `daglet-graph.json`, `GRAPH_REPORT.md` (God Nodes, Blast Radius, Violation Scores), Mermaid diagram, interactive `graph.html`, and `SECRETS_MATRIX.md`.
+- **Cross-Platform & Polyglot**: Covers Web/Backend (Node/TS, PHP/Laravel, Python, Go, Docker), Mobile (Flutter, React Native, Android/iOS), Desktop (Tauri, Electron, .NET/Qt), plus `GENERIC_ADAPTER` fallback for other stacks.
+- **Public Repo Guardrails**: Guards against secret leaks (`SEC-04`), unpinned actions (`SEC-05`), script injection (`SEC-06`), fork PR abuse (`SEC-07`), and prompt injection (`SEC-08`).
+- **Cost & Token Aware**: Skips heavy build folders, lazy-loads only matching platform rules, and tracks runner cost tiers (`tier-1x` Ubuntu, `tier-2x` Windows, `tier-10x` macOS).
 
 ## Repository Structure
 
 ```text
 daglet/
-├── SKILL.md                     # Core orchestrator skill instructions
-├── README.md                    # Documentation & quick start
+├── SKILL.md                     # Core orchestrator instructions
+├── README.md                    # English documentation
+├── README.id.md                 # Indonesian documentation
 ├── LICENSE                      # Apache-2.0 License
 ├── NOTICE                       # Required attribution notice
 ├── schema/
 │   └── graph-schema.json        # JSON Schema contract for daglet-graph.json
 ├── rules/
-│   ├── global-rules.md          # SEC-01..08, OPT-01..02, REL-01
-│   ├── web-rules.md             # WEB-01..03
-│   ├── mobile-rules.md          # MOB-01..03
-│   └── desktop-rules.md         # DESK-01..03
+│   ├── global-rules.md          # SEC-01..08, OPT-01..04, REL-01..02
+│   ├── web-rules.md             # WEB-01..05
+│   ├── mobile-rules.md          # MOB-01..04
+│   └── desktop-rules.md         # DESK-01..04
 ├── adapters/
 │   ├── web.md                   # Web/API & Docker deployment patterns
 │   ├── mobile.md                # Android/iOS signing & Fastlane patterns
@@ -51,11 +52,11 @@ daglet/
 ├── templates/
 │   ├── mermaid-output.md        # Color coding & subgraph layout spec
 │   ├── graph-html-template.html # Standalone interactive graph viewer
-│   ├── graph-report-template.md # Executive GRAPH_REPORT.md blueprint
+│   ├── graph-report-template.md # GRAPH_REPORT.md blueprint
 │   └── secrets-matrix-template.md # SECRETS_MATRIX.md blueprint
-├── skills/                      # Companion skills for day-to-day engineering
-│   ├── daglet-onboard/SKILL.md  # Zero-friction CI/CD onboarding & standardization
-│   ├── daglet-doctor/SKILL.md   # Graph-aware CI/CD failure triage & debugger
+├── skills/                      # Companion skills with local templates
+│   ├── daglet-onboard/SKILL.md  # CI/CD onboarding & standardization
+│   ├── daglet-doctor/SKILL.md   # Graph-aware failure triage & debugger
 │   ├── daglet-finops/SKILL.md   # Runner cost, tiering & build-speed optimizer
 │   └── daglet-release/SKILL.md  # Pre-release Go/No-Go gate & safe deployment
 └── examples/
@@ -63,22 +64,22 @@ daglet/
     └── daglet-graph.example.json # Sample monorepo output graph
 ```
 
-## Companion Skills Suite
+## Companion Skills
 
-Beyond core `daglet` (`audit` / `plan` / `generate`), four companion skills support cross-team engineering workflows across **GitHub Actions, GitLab CI, Docker/VPS/Self-hosted, and Cloud Native (K8s, Cloud Run, Vercel)**:
+Four companion skills extend core `daglet` (`audit` / `plan` / `generate`) across **GitHub Actions, GitLab CI, Docker/VPS/Self-hosted, and Cloud Native (K8s, Cloud Run, Vercel)**:
 
 | Skill | Use Case | Primary Output |
 | :--- | :--- | :--- |
-| **`daglet-onboard`** | Standardize new/legacy repos & onboard engineers | `.daglet/PIPELINE_RUNBOOK.md` + starter workflows |
-| **`daglet-doctor`** | Triage red builds, flaky jobs, & deploy failures | Root-Cause Brief + minimal safe YAML diff |
-| **`daglet-finops`** | Cut runner bills (`tier-10x`/`tier-2x`) & speed up PRs | `.daglet/FINOPS_REPORT.md` + optimization diffs |
-| **`daglet-release`** | Enforce pre-release Go/No-Go gates & rollback plans | `.daglet/RELEASE_CHECKLIST.md` (`READY`/`BLOCKED`) |
+| **`daglet-onboard`** | Standardize new or legacy repos and onboard engineers | `.daglet/PIPELINE_RUNBOOK.md` + starter workflows |
+| **`daglet-doctor`** | Triage red builds, flaky tests (Go/PHP/E2E), and deploy failures | Root-Cause Brief + minimal safe YAML diff |
+| **`daglet-finops`** | Cut runner bills (`tier-10x`/Rust) and speed up PRs | `.daglet/FINOPS_REPORT.md` + optimization diffs |
+| **`daglet-release`** | Enforce Go/No-Go gates, SemVer tags, and rollback plans | `.daglet/RELEASE_CHECKLIST.md` (`READY`/`BLOCKED`) |
 
 ## Quick Start
 
-Zero dependencies — no Python, binary, or build step required.
+Zero dependencies. No Python, binary, or build step required.
 
-### 1. Add Skill (One Command)
+### 1. Add Skill
 ```bash
 npx skills add mosoksehbro/daglet
 ```
@@ -98,4 +99,4 @@ Invoke directly in your AI coding assistant (Antigravity, Claude Code, Cursor, C
 
 ## License
 
-Apache-2.0 — crafted by **gosade**. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for attribution requirements.
+Apache-2.0, by **gosade**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
