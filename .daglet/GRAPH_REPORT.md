@@ -4,9 +4,9 @@
 - **Repo Type**: `single-app`
 - **Platforms**: `generic` (Markdown + JSON Schema Skill Repository)
 - **Languages**: `markdown`, `json`
-- **Security Score**: `A (100/100)`
+- **Security Score**: `A+ (100/100)`
 - **Cost Score**: `A+ (tier-1x only)`
-- **Runner Cost Breakdown**: `tier-1x`: 2 | `tier-2x`: 0 | `tier-10x`: 0
+- **Runner Cost Breakdown**: `tier-1x`: 3 | `tier-2x`: 0 | `tier-10x`: 0
 
 ## 2. Visual Graph
 ```mermaid
@@ -17,23 +17,21 @@ flowchart LR
   src_skills_rules["SKILL.md, rules/, skills/"]
   job_validate_schema["Validate JSON Schema & Examples (tier-1x)"]
   job_lint_skills["Lint Skill Frontmatter & Links (tier-1x)"]
-  risk_no_ci{{"No Active CI Workflow"}}
+  job_auto_release["Auto SemVer Tag & Release (tier-1x)"]
 
   trig_pr_main --> job_validate_schema
   trig_pr_main --> job_lint_skills
+  trig_pr_main --> job_auto_release
   src_schema_examples --> job_validate_schema
   src_skills_rules --> job_lint_skills
-  risk_no_ci -. blocks .-> job_validate_schema
 ```
 
 ## 3. God Nodes (Critical Shared Points)
-- `trig_pr_main` (2 outgoing edges): Entry point for schema validation and skill linting.
+- `trig_pr_main` (3 outgoing edges): Entry point for schema validation, skill linting, and SemVer auto-release.
 - `schema/graph-schema.json`: Core contract governing all `daglet` outputs.
 
 ## 4. Rule Violations
-| Rule ID | Severity | Node ID | Finding | Remediation |
-| :--- | :--- | :--- | :--- | :--- |
-| `REL-01` | warning | `risk_no_ci` | No active CI workflow to validate schema & skill frontmatter | Promote `.daglet/workflows/validate-daglet.yml` to `.github/workflows/` |
+No violations detected (`0 critical`, `0 warning`). All active workflows in `.github/workflows/` comply with `SEC-02`, `SEC-05`, `SEC-06`, `OPT-01`, `OPT-02`, `REL-01`, and `GATE-05`.
 
 ## 5. Blast Radius Map
 - Changes in `schema/**` or `examples/**` -> Run `job_validate_schema` only.

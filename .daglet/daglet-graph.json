@@ -62,13 +62,14 @@
       "notes": "Verifies YAML frontmatter in SKILL.md and skills/*/SKILL.md"
     },
     {
-      "id": "risk_no_ci",
-      "label": "No Active CI Workflow",
-      "node_type": "risk",
-      "cluster": "governance",
-      "cost_tier": "none",
-      "status": "VIOLATION",
-      "notes": "Schema or skill frontmatter regressions can be merged unverified."
+      "id": "job_auto_release",
+      "label": "Auto SemVer Tag & Release (GATE-05)",
+      "node_type": "job",
+      "cluster": "release",
+      "runner": "ubuntu-latest",
+      "cost_tier": "tier-1x",
+      "status": "EXTRACTED",
+      "notes": "Computes SemVer from Conventional Commits, pushes annotated tag, and creates GitHub Release."
     }
   ],
   "edges": [
@@ -83,6 +84,11 @@
       "edge_type": "triggers"
     },
     {
+      "from": "trig_pr_main",
+      "to": "job_auto_release",
+      "edge_type": "triggers"
+    },
+    {
       "from": "src_schema_examples",
       "to": "job_validate_schema",
       "edge_type": "needs"
@@ -91,29 +97,16 @@
       "from": "src_skills_rules",
       "to": "job_lint_skills",
       "edge_type": "needs"
-    },
-    {
-      "from": "risk_no_ci",
-      "to": "job_validate_schema",
-      "edge_type": "blocks"
     }
   ],
-  "violations": [
-    {
-      "rule_id": "REL-01",
-      "severity": "warning",
-      "node_id": "risk_no_ci",
-      "message": "No active CI workflow detected to validate graph-schema.json and SKILL.md frontmatter on PRs.",
-      "remediation": "Review and promote .daglet/workflows/validate-daglet.yml to .github/workflows/validate-daglet.yml."
-    }
-  ],
+  "violations": [],
   "metrics": {
-    "total_jobs": 2,
-    "tier_1x_jobs": 2,
+    "total_jobs": 3,
+    "tier_1x_jobs": 3,
     "tier_2x_jobs": 0,
     "tier_10x_jobs": 0,
     "required_secrets": 0,
-    "security_score": "A (100/100)",
+    "security_score": "A+ (100/100)",
     "cost_score": "A+ (tier-1x only)"
   }
 }
