@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "daglet CI/CD Graph Schema",
+  "type": "object",
+  "required": [
+    "meta",
+    "nodes",
+    "edges",
+    "violations",
+    "metrics"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "engine",
+        "schema_version",
+        "crafted_by",
+        "repo_type",
+        "detected_platforms"
+      ],
+      "properties": {
+        "engine": {
+          "const": "daglet"
+        },
+        "schema_version": {
+          "type": "string",
+          "default": "1.0.0"
+        },
+        "crafted_by": {
+          "const": "gosade"
+        },
+        "repo_name": {
+          "type": "string"
+        },
+        "repo_type": {
+          "enum": [
+            "single-app",
+            "monorepo"
+          ]
+        },
+        "detected_platforms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "web",
+              "backend",
+              "mobile",
+              "desktop",
+              "generic"
+            ]
+          }
+        },
+        "detected_languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "node_type",
+          "cluster",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "node_type": {
+            "enum": [
+              "trigger",
+              "source",
+              "job",
+              "secret",
+              "artifact",
+              "target",
+              "risk"
+            ]
+          },
+          "cluster": {
+            "type": "string"
+          },
+          "runner": {
+            "type": "string"
+          },
+          "cost_tier": {
+            "enum": [
+              "tier-1x",
+              "tier-2x",
+              "tier-10x",
+              "none"
+            ]
+          },
+          "status": {
+            "enum": [
+              "EXTRACTED",
+              "INFERRED",
+              "MISSING",
+              "VIOLATION"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "edge_type"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "edge_type": {
+            "enum": [
+              "triggers",
+              "needs",
+              "reads_secret",
+              "produces",
+              "deploys_to",
+              "blocks"
+            ]
+          }
+        }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "severity",
+          "node_id",
+          "message"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "warning",
+              "info"
+            ]
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "total_jobs": {
+          "type": "integer"
+        },
+        "tier_1x_jobs": {
+          "type": "integer"
+        },
+        "tier_2x_jobs": {
+          "type": "integer"
+        },
+        "tier_10x_jobs": {
+          "type": "integer"
+        },
+        "required_secrets": {
+          "type": "integer"
+        },
+        "security_score": {
+          "type": "string"
+        },
+        "cost_score": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "engine": "daglet",
+    "schema_version": "1.0.0",
+    "crafted_by": "gosade",
+    "repo_name": "daglet",
+    "repo_type": "single-app",
+    "detected_platforms": [
+      "generic"
+    ],
+    "detected_languages": [
+      "markdown",
+      "json"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "trig_pr_main",
+      "label": "PR / Push to main",
+      "node_type": "trigger",
+      "cluster": "ci",
+      "cost_tier": "none",
+      "status": "INFERRED",
+      "notes": "No .github/workflows found yet; inferred via GENERIC_ADAPTER."
+    },
+    {
+      "id": "src_schema_examples",
+      "label": "schema/ & examples/",
+      "node_type": "source",
+      "cluster": "repo",
+      "cost_tier": "none",
+      "status": "EXTRACTED",
+      "notes": "Contains graph-schema.json and daglet-graph.example.json"
+    },
+    {
+      "id": "src_skills_rules",
+      "label": "SKILL.md, rules/, skills/",
+      "node_type": "source",
+      "cluster": "repo",
+      "cost_tier": "none",
+      "status": "EXTRACTED",
+      "notes": "Core orchestrator, deterministic rules, and 4 companion skills"
+    },
+    {
+      "id": "job_validate_schema",
+      "label": "Validate JSON Schema & Examples",
+      "node_type": "job",
+      "cluster": "ci",
+      "runner": "ubuntu-latest",
+      "cost_tier": "tier-1x",
+      "status": "INFERRED",
+      "notes": "Validates examples/daglet-graph.example.json against schema/graph-schema.json"
+    },
+    {
+      "id": "job_lint_skills",
+      "label": "Lint Skill Frontmatter & Links",
+      "node_type": "job",
+      "cluster": "ci",
+      "runner": "ubuntu-latest",
+      "cost_tier": "tier-1x",
+      "status": "INFERRED",
+      "notes": "Verifies YAML frontmatter in SKILL.md and skills/*/SKILL.md"
+    },
+    {
+      "id": "risk_no_ci",
+      "label": "No Active CI Workflow",
+      "node_type": "risk",
+      "cluster": "governance",
+      "cost_tier": "none",
+      "status": "VIOLATION",
+      "notes": "Schema or skill frontmatter regressions can be merged unverified."
+    }
+  ],
+  "edges": [
+    {
+      "from": "trig_pr_main",
+      "to": "job_validate_schema",
+      "edge_type": "triggers"
+    },
+    {
+      "from": "trig_pr_main",
+      "to": "job_lint_skills",
+      "edge_type": "triggers"
+    },
+    {
+      "from": "src_schema_examples",
+      "to": "job_validate_schema",
+      "edge_type": "needs"
+    },
+    {
+      "from": "src_skills_rules",
+      "to": "job_lint_skills",
+      "edge_type": "needs"
+    },
+    {
+      "from": "risk_no_ci",
+      "to": "job_validate_schema",
+      "edge_type": "blocks"
+    }
+  ],
+  "violations": [
+    {
+      "rule_id": "REL-01",
+      "severity": "warning",
+      "node_id": "risk_no_ci",
+      "message": "No active CI workflow detected to validate graph-schema.json and SKILL.md frontmatter on PRs.",
+      "remediation": "Review and promote .daglet/workflows/validate-daglet.yml to .github/workflows/validate-daglet.yml."
+    }
+  ],
+  "metrics": {
+    "total_jobs": 2,
+    "tier_1x_jobs": 2,
+    "tier_2x_jobs": 0,
+    "tier_10x_jobs": 0,
+    "required_secrets": 0,
+    "security_score": "A (100/100)",
+    "cost_score": "A+ (tier-1x only)"
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>daglet — CI/CD Knowledge Graph</title>
+  <style>
+    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+    header { padding: 14px 20px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 16px; margin: 0; letter-spacing: 0.5px; }
+    #filters button { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 6px 12px; border-radius: 6px; margin-left: 6px; cursor: pointer; }
+    #filters button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    main { display: grid; grid-template-columns: 1fr 300px; height: calc(100vh - 55px); }
+    #canvas { padding: 20px; overflow: auto; display: flex; flex-wrap: wrap; gap: 14px; align-content: flex-start; }
+    .node { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px; min-width: 170px; cursor: pointer; }
+    .node.risk { border-color: #ef4444; background: #450a0a; }
+    .node.tier-10x { border-color: #f59e0b; }
+    .node.secret { border-style: dashed; border-color: #a855f7; }
+    .badge { font-size: 10px; opacity: 0.8; text-transform: uppercase; display: block; margin-bottom: 4px; }
+    aside { border-left: 1px solid #1e293b; padding: 16px; background: #0b1120; overflow: auto; }
+    #watermark { position: fixed; bottom: 10px; right: 14px; font-size: 10px; opacity: 0.25; pointer-events: none; letter-spacing: 0.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>daglet · CI/CD Graph</h1>
+    <div id="filters">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="web">Web</button>
+      <button data-filter="mobile">Mobile</button>
+      <button data-filter="desktop">Desktop</button>
+      <button data-filter="risk">Risks</button>
+    </div>
+  </header>
+  <main>
+    <div id="canvas"></div>
+    <aside id="details"><h3>Node Inspector</h3><p>Click any node to inspect edges and status.</p></aside>
+  </main>
+  <div id="watermark">daglet · gosade</div>
+  <script>
+    const GRAPH_DATA = window.__DAGLET_GRAPH__ || { nodes: [], edges: [], violations: [] };
+    const canvas = document.getElementById('canvas');
+    const details = document.getElementById('details');
+
+    function render(filter = 'all') {
+      canvas.innerHTML = '';
+      GRAPH_DATA.nodes
+        .filter(n => filter === 'all' || n.cluster === filter || n.node_type === filter)
+        .forEach(n => {
+          const el = document.createElement('div');
+          el.className = `node ${n.node_type} ${n.cost_tier || ''}`;
+          el.innerHTML = `<span class="badge">${n.node_type} · ${n.status}</span><strong>${n.label}</strong>`;
+          el.onclick = () => {
+            const incoming = GRAPH_DATA.edges.filter(e => e.to === n.id);
+            const outgoing = GRAPH_DATA.edges.filter(e => e.from === n.id);
+            details.innerHTML = `
+              <h3>${n.label}</h3>
+              <p><b>ID:</b> ${n.id}</p>
+              <p><b>Cluster:</b> ${n.cluster}</p>
+              <p><b>Status:</b> ${n.status}</p>
+              <p><b>Cost Tier:</b> ${n.cost_tier || 'none'}</p>
+              <p><b>Incoming:</b> ${incoming.map(e => e.from).join(', ') || '-'}</p>
+              <p><b>Outgoing:</b> ${outgoing.map(e => e.to).join(', ') || '-'}</p>
+            `;
+          };
+          canvas.appendChild(el);
+        });
+    }
+
+    document.querySelectorAll('#filters button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render(btn.dataset.filter);
+      };
+    });
+    render();
+  </script>
+</body>
+</html>

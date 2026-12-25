@@ -1,0 +1,13 @@
+# Optional local override placed at .github/ci-profile.yml
+app_name: my-app
+repo_type: monorepo
+deploy_target: vps-docker
+environments:
+  - staging
+  - production
+desktop_targets:
+  - windows
+  - macos
+  - linux
+mobile_release_branch: main
+healthcheck_url: https://example.com/healthz

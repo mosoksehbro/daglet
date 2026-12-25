@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "engine": "daglet",
+    "schema_version": "1.0.0",
+    "crafted_by": "gosade",
+    "repo_name": "example-monorepo",
+    "repo_type": "monorepo",
+    "detected_platforms": [
+      "web",
+      "mobile",
+      "desktop"
+    ],
+    "detected_languages": [
+      "TypeScript",
+      "Dart",
+      "Rust"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "trg_push",
+      "label": "Push / PR main",
+      "node_type": "trigger",
+      "cluster": "triggers",
+      "cost_tier": "none",
+      "status": "EXTRACTED"
+    },
+    {
+      "id": "trg_tag",
+      "label": "Tag v*.*.*",
+      "node_type": "trigger",
+      "cluster": "triggers",
+      "cost_tier": "none",
+      "status": "EXTRACTED"
+    },
+    {
+      "id": "job_web_build",
+      "label": "Build & Test Web",
+      "node_type": "job",
+      "cluster": "web",
+      "runner": "ubuntu-latest",
+      "cost_tier": "tier-1x",
+      "status": "EXTRACTED"
+    },
+    {
+      "id": "job_ios_build",
+      "label": "Build iOS IPA",
+      "node_type": "job",
+      "cluster": "mobile",
+      "runner": "macos-latest",
+      "cost_tier": "tier-10x",
+      "status": "INFERRED"
+    },
+    {
+      "id": "job_desk_matrix",
+      "label": "Tauri Matrix Build",
+      "node_type": "job",
+      "cluster": "desktop",
+      "runner": "matrix",
+      "cost_tier": "tier-2x",
+      "status": "INFERRED"
+    },
+    {
+      "id": "sec_apple",
+      "label": "APPLE_P12_CERT",
+      "node_type": "secret",
+      "cluster": "mobile",
+      "cost_tier": "none",
+      "status": "MISSING"
+    },
+    {
+      "id": "risk_mob01",
+      "label": "VIOLATION: MOB-01",
+      "node_type": "risk",
+      "cluster": "mobile",
+      "cost_tier": "none",
+      "status": "VIOLATION"
+    }
+  ],
+  "edges": [
+    {
+      "from": "trg_push",
+      "to": "job_web_build",
+      "edge_type": "triggers"
+    },
+    {
+      "from": "trg_tag",
+      "to": "job_ios_build",
+      "edge_type": "triggers"
+    },
+    {
+      "from": "trg_tag",
+      "to": "job_desk_matrix",
+      "edge_type": "triggers"
+    },
+    {
+      "from": "sec_apple",
+      "to": "job_ios_build",
+      "edge_type": "reads_secret"
+    },
+    {
+      "from": "risk_mob01",
+      "to": "job_ios_build",
+      "edge_type": "blocks"
+    }
+  ],
+  "violations": [
+    {
+      "rule_id": "MOB-01",
+      "severity": "warning",
+      "node_id": "job_ios_build",
+      "message": "Ensure macos-latest runner is restricted to release tags or workflow_dispatch.",
+      "remediation": "Restrict workflow trigger to on.push.tags: ['v*']."
+    }
+  ],
+  "metrics": {
+    "total_jobs": 3,
+    "tier_1x_jobs": 1,
+    "tier_2x_jobs": 1,
+    "tier_10x_jobs": 1,
+    "required_secrets": 1,
+    "security_score": "7/8",
+    "cost_score": "2/3"
+  }
+}
