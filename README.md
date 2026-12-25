@@ -78,7 +78,7 @@ Zero dependencies — no Python, binary, or build step required.
 
 ### 1. Add Skill (One Command)
 ```bash
-npx skills add gosade/daglet
+npx skills add mosoksehbro/daglet
 ```
 
 ### 2. Run in Any Repository
