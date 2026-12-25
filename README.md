@@ -1,6 +1,8 @@
 # daglet
 
-> Security-hardened, Graphify-inspired CI/CD knowledge graph & workflow architect for **Web, Mobile, and Desktop** repositories across any language.
+> **[English](README.md)** | [Bahasa Indonesia](README.id.md)
+
+> Security-hardened CI/CD knowledge graph & workflow architect for **Web, Mobile, and Desktop** repositories across any language.
 
 `daglet` is a reusable AI Agent Skill designed for public and private repositories. Instead of blindly generating monolithic YAML files, `daglet` performs **progressive discovery**, normalizes your pipeline into a **Directed Acyclic Graph (`daglet-graph.json`)**, audits security & cost violations using deterministic Rule IDs, and outputs actionable, SHA-pinned workflows.
 
@@ -22,7 +24,7 @@ Across multi-repo and monorepo teams, CI/CD pipelines silently drain budget and 
 - **Software Engineers**: Stop debugging cryptic YAML—diagnose red builds with `daglet-doctor` and ship safely with `daglet-release`.
 
 ## Key Features
-- **Graphify-Style Output**: Generates `daglet-graph.json`, `GRAPH_REPORT.md` (God Nodes, Blast Radius, Violation Scores), Mermaid diagram, interactive `graph.html` template, and `SECRETS_MATRIX.md`.
+- **Structured Graph Output**: Generates `daglet-graph.json`, `GRAPH_REPORT.md` (God Nodes, Blast Radius, Violation Scores), Mermaid diagram, interactive `graph.html` template, and `SECRETS_MATRIX.md`.
 - **Cross-Platform & Polyglot**: Supports Web/Backend (Node/TS, PHP/Laravel, Python, Go, Docker), Mobile (Flutter, React Native, Native Android/iOS), Desktop (Tauri, Electron, .NET/Qt), and graceful `GENERIC_ADAPTER` fallback for unknown stacks.
 - **Secure-by-Default for Public Repos**: Built-in guards against secret leakage (`SEC-04`), unpinned actions (`SEC-05`), script injection (`SEC-06`), fork PR abuse (`SEC-07`), and prompt injection (`SEC-08`).
 - **Cost & Token Efficient**: Progressive scanning (strict ignore list), lazy-loaded platform rules, and explicit runner cost tiering (`tier-1x` Ubuntu, `tier-2x` Windows, `tier-10x` macOS).

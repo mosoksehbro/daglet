@@ -1,0 +1,2 @@
+# Prevent GitHub Linguist from misclassifying this AI Skill repo as an HTML project
+templates/graph-html-template.html linguist-documentation
