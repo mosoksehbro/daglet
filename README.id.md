@@ -6,6 +6,23 @@ Arsitek workflow dan knowledge graph CI/CD untuk repository **Web, Mobile, dan D
 
 `daglet` adalah AI Agent Skill untuk repository publik maupun privat. Skill ini memindai repo secara bertahap, memetakan pipeline menjadi Directed Acyclic Graph (`daglet-graph.json`), memeriksa aturan keamanan dan biaya dengan Rule ID yang deterministik, lalu menghasilkan workflow yang sudah *SHA-pinned*.
 
+## Penjelasan Sederhana (Untuk Orang Awam)
+
+Bayangkan CI/CD seperti jalur pabrik otomatis yang mengetes dan merilis aplikasi setiap kali developer mengubah kode. Kalau jalur pabrik ini berantakan, rilis sering gagal, tagihan server membengkak, dan developer habis waktu berjam-jam hanya untuk mencari penyebab error.
+
+`daglet` bekerja seperti inspektur dan pembuat cetak biru otomatis untuk jalur pabrik tersebut:
+- **Melihat gambaran utuh**: Mengubah file konfigurasi yang rumit menjadi peta visual yang mudah dipahami seluruh tim.
+- **Mencegah pemborosan biaya**: Mendeteksi server build mahal yang jalan tanpa perlu dan memangkas menit build yang terbuang.
+- **Mencegah error sebelum rilis**: Memblokir rilis berisiko (secret kurang, skrip tidak aman, atau belum ada rencana rollback) sebelum berdampak ke pengguna.
+
+## Cara Kerja Teknis (Kenapa Dampaknya Nyata)
+
+Prompt AI biasa membaca YAML mentah lalu menebak perbaikan, yang boros token dan rawan salah. `daglet` menghindari hal itu lewat empat mekanisme teknis:
+1. **Progressive Discovery (Scan Terbatas)**: Hanya memindai manifest hingga kedalaman 2 level dan melewati folder berat (`node_modules/`, `vendor/`, `build/`, `.git/`). Audit tetap selesai di bawah 2 menit bahkan di monorepo besar.
+2. **Graph Intermediate Representation (`daglet-graph.json`)**: Mengubah trigger, job, secret, artifact, dan target deploy menjadi graf tervalidasi (`schema/graph-schema.json`). Pelacakan dependensi dan *blast radius* dilakukan lewat struktur graf yang pasti, bukan tebakan.
+3. **Rule Engine Deterministik (`SEC-*`, `OPT-*`, `REL-*`, `GATE-*`)**: Memeriksa pipeline terhadap aturan bernomor yang tegas (seperti SHA pinning 40 karakter `SEC-05`, anti script-injection `SEC-06`, pemetaan biaya runner `tier-1x`/`2x`/`10x`, dan integritas tag SemVer `GATE-05`).
+4. **Lazy-Loaded Platform Context**: Hanya memuat aturan dan adapter sesuai stack yang terdeteksi (Web/Backend, Mobile, Desktop, atau `GENERIC_ADAPTER`), sehingga hemat konteks LLM dan bebas *noise* dari platform lain.
+
 ## Kenapa `daglet`?
 
 Di tim *multi-repo* maupun *monorepo*, biaya CI/CD dan waktu tunggu PR biasanya membengkak karena trigger tanpa filter, salah pilih tier runner (Windows `2x`, macOS `10x` dibanding Linux `1x`), serta YAML hasil *copy-paste* yang belum diamankan.

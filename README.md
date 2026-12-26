@@ -6,6 +6,23 @@ CI/CD knowledge graph and workflow architect for **Web, Mobile, and Desktop** re
 
 `daglet` is an AI Agent Skill for public and private repositories. It scans your repo incrementally, maps your pipeline into a Directed Acyclic Graph (`daglet-graph.json`), checks security and cost rules using deterministic Rule IDs, and generates SHA-pinned workflows.
 
+## In Plain English (For Non-DevOps)
+
+Think of CI/CD as the automated factory line that tests and ships your software every time a developer saves code. When that factory line is messy, releases break, cloud bills spike, and developers waste hours guessing what went wrong.
+
+`daglet` acts as an automated inspector and blueprint maker for that factory line:
+- **See the whole picture**: Turns confusing config files into a visual map anyone on the team can read.
+- **Stop wasting money**: Spots expensive build servers running unnecessarily and trims wasted build minutes.
+- **Catch mistakes before launch**: Blocks risky releases (missing secrets, unsafe scripts, or no rollback plan) before they reach real users.
+
+## How It Works Technically (Why the Impact Is Real)
+
+Most AI prompts read raw YAML and guess fixes, which burns tokens and introduces subtle bugs. `daglet` avoids this through four technical mechanisms:
+1. **Progressive Discovery (Bounded Scan)**: Scans only root manifests up to 2 levels deep while strictly ignoring heavy directories (`node_modules/`, `vendor/`, `build/`, `.git/`). This keeps audits under 2 minutes even in large monorepos.
+2. **Graph Intermediate Representation (`daglet-graph.json`)**: Normalizes triggers, jobs, secrets, artifacts, and deploy targets into a schema-validated DAG (`schema/graph-schema.json`). Dependency tracing and blast-radius mapping become exact graph queries rather than guesswork.
+3. **Deterministic Rule Engine (`SEC-*`, `OPT-*`, `REL-*`, `GATE-*`)**: Evaluates pipelines against explicit, numbered rules (e.g., 40-char SHA pinning `SEC-05`, anti script-injection `SEC-06`, runner cost tiering `tier-1x`/`2x`/`10x`, and SemVer tag integrity `GATE-05`), eliminating vague advice.
+4. **Lazy-Loaded Platform Context**: Loads only the rules and adapters matching the detected stack (Web/Backend, Mobile, Desktop, or `GENERIC_ADAPTER`), preserving LLM context window and preventing cross-platform rule noise.
+
 ## Why `daglet`?
 
 In multi-repo and monorepo setups, CI/CD costs and review delays usually come from unfiltered triggers, expensive runners (Windows `2x`, macOS `10x` vs Linux `1x`), and copied YAML with unpinned actions.
