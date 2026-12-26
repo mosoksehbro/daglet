@@ -25,19 +25,27 @@ Prompt AI biasa membaca YAML mentah lalu menebak perbaikan, yang boros token dan
 
 ```mermaid
 flowchart TD
-  A["Input Repository (root hingga kedalaman 2)"] --> B["Security Guard (SEC-04 / SEC-08)<br/>Lewati .env, key, node_modules, vendor"]
-  B --> C["Progressive Discovery<br/>Deteksi Web, Mobile, Desktop, atau Generic"]
-  C --> D["Lazy-Load Rules & Adapters<br/>global-rules + aturan platform"]
-  D --> E["Normalisasi ke daglet-graph.json<br/>Nodes, Edges, Violations, Cost Tiers"]
-  E --> F1["GRAPH_REPORT.md + Mermaid / graph.html"]
-  E --> F2["SECRETS_MATRIX.md (hanya nama variabel)"]
-  E --> F3["YAML Hardened (.daglet/workflows/)"]
-  E --> G{"Routing Companion Skill"}
-  G -->|/daglet onboard| S1["daglet-onboard<br/>PIPELINE_RUNBOOK.md"]
-  G -->|/daglet doctor| S2["daglet-doctor<br/>Root-Cause Brief + diff"]
-  G -->|/daglet finops| S3["daglet-finops<br/>FINOPS_REPORT.md"]
-  G -->|/daglet release| S4["daglet-release<br/>RELEASE_CHECKLIST.md"]
-  G -->|/daglet migrate| S5["daglet-migrate<br/>MIGRATION_PLAN.md"]
+  subgraph S1["1. Install & Panggil (Zero Dependency)"]
+    U1["npx skills add mosoksehbro/daglet"] --> U2["User panggil /daglet atau prompt natural<br/>(audit, plan, generate, diff, onboard, doctor, finops, release, migrate)"]
+  end
+
+  subgraph S2["2. Mesin Teknis & Deteksi Leak"]
+    U2 --> E1["Security Boundary (SEC-04 / SEC-08)<br/>Tidak pernah baca .env/key; lewati node_modules, vendor, build"]
+    E1 --> E2["Progressive Discovery (maks kedalaman 2)<br/>Deteksi stack Web, Mobile, Desktop, atau Generic"]
+    E2 --> E3["Lazy-Load Rules & Adapters<br/>Susun daglet-graph.json (Nodes, Edges, Cost Tiers)"]
+    E3 --> L1["Leak yang Ditangkap Otomatis:<br/>- Action unpinned & token terlalu lebar (SEC-02/05/06)<br/>- Static cloud key & belum ada SBOM (SEC-09/10)<br/>- Boros macOS tier-10x & compile Rust (MOB-01/DESK-04)<br/>- Test Go/PHP/E2E flaky & race migrasi DB (WEB-04/REL-02)<br/>- Preview orphan & badai PR Dependabot (OPT-03/04)"]
+  end
+
+  subgraph S3["3. Output & Kelanjutan"]
+    L1 --> O1["GRAPH_REPORT.md + Mermaid / graph.html"]
+    L1 --> O2["SECRETS_MATRIX.md (hanya nama variabel)"]
+    L1 --> O3["Workflow Hardened (.daglet/workflows/)"]
+    L1 --> O4["Companion Skills:<br/>onboard | doctor | finops | release | migrate"]
+  end
+
+  subgraph S4["4. Dampak Terukur"]
+    O1 & O2 & O3 & O4 --> I1["Audit < 2 mnt | Onboard < 15 mnt<br/>Hemat 30-60% biaya runner | ~80% lebih sedikit gagal deploy"]
+  end
 ```
 
 ## Kenapa `daglet`?

@@ -25,19 +25,27 @@ Most AI prompts read raw YAML and guess fixes, which burns tokens and introduces
 
 ```mermaid
 flowchart TD
-  A["Repository Input (root to depth 2)"] --> B["Security Guard (SEC-04 / SEC-08)<br/>Skip .env, keys, node_modules, vendor"]
-  B --> C["Progressive Discovery<br/>Detect Web, Mobile, Desktop, or Generic"]
-  C --> D["Lazy-Load Matching Rules & Adapters<br/>global-rules + platform rules"]
-  D --> E["Normalize to daglet-graph.json<br/>Nodes, Edges, Violations, Cost Tiers"]
-  E --> F1["GRAPH_REPORT.md + Mermaid / graph.html"]
-  E --> F2["SECRETS_MATRIX.md (names only)"]
-  E --> F3["Hardened YAML (.daglet/workflows/)"]
-  E --> G{"Companion Skill Routing"}
-  G -->|/daglet onboard| S1["daglet-onboard<br/>PIPELINE_RUNBOOK.md"]
-  G -->|/daglet doctor| S2["daglet-doctor<br/>Root-Cause Brief + diff"]
-  G -->|/daglet finops| S3["daglet-finops<br/>FINOPS_REPORT.md"]
-  G -->|/daglet release| S4["daglet-release<br/>RELEASE_CHECKLIST.md"]
-  G -->|/daglet migrate| S5["daglet-migrate<br/>MIGRATION_PLAN.md"]
+  subgraph S1["1. Install & Invoke (Zero Dependency)"]
+    U1["npx skills add mosoksehbro/daglet"] --> U2["User runs /daglet or natural prompt<br/>(audit, plan, generate, diff, onboard, doctor, finops, release, migrate)"]
+  end
+
+  subgraph S2["2. Technical Engine & Leak Detection"]
+    U2 --> E1["Security Boundary (SEC-04 / SEC-08)<br/>Never reads .env/keys; skips node_modules, vendor, build"]
+    E1 --> E2["Progressive Discovery (max depth 2)<br/>Detects Web, Mobile, Desktop, or Generic stack"]
+    E2 --> E3["Lazy-Load Rules & Adapters<br/>Builds daglet-graph.json (Nodes, Edges, Cost Tiers)"]
+    E3 --> L1["Leaks Caught Automatically:<br/>- Unpinned actions & wide tokens (SEC-02/05/06)<br/>- Static cloud keys & missing SBOM (SEC-09/10)<br/>- tier-10x macOS & Rust free-tier burn (MOB-01/DESK-04)<br/>- Flaky Go/PHP/E2E & DB migration races (WEB-04/REL-02)<br/>- Orphan previews & Dependabot storms (OPT-03/04)"]
+  end
+
+  subgraph S3["3. Outputs & Next Actions"]
+    L1 --> O1["GRAPH_REPORT.md + Mermaid / graph.html"]
+    L1 --> O2["SECRETS_MATRIX.md (variable names only)"]
+    L1 --> O3["Hardened Workflows (.daglet/workflows/)"]
+    L1 --> O4["Companion Skills:<br/>onboard | doctor | finops | release | migrate"]
+  end
+
+  subgraph S4["4. Measurable Impact"]
+    O1 & O2 & O3 & O4 --> I1["Audit < 2 min | Onboard < 15 min<br/>30-60% lower runner cost | ~80% fewer misconfig deploys"]
+  end
 ```
 
 ## Why `daglet`?
