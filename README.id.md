@@ -48,7 +48,7 @@ Cocok untuk:
 
 ## Paket Companion Skills
 
-Empat companion skill melengkapi core `daglet` (`audit` / `plan` / `generate`) untuk **GitHub Actions, GitLab CI, Docker/VPS/Self-hosted, dan Cloud Native (K8s, Cloud Run, Vercel)**:
+Lima companion skill melengkapi core `daglet` (`audit` / `plan` / `generate` / `diff`) untuk **GitHub Actions, GitLab CI, Docker/VPS/Self-hosted, dan Cloud Native (K8s, Cloud Run, Vercel)**:
 
 | Skill | Kegunaan | Output Utama |
 | :--- | :--- | :--- |
@@ -56,6 +56,7 @@ Empat companion skill melengkapi core `daglet` (`audit` / `plan` / `generate`) u
 | **`daglet-doctor`** | Triage build merah, test flaky (Go/PHP/E2E), dan gagal deploy | Root-Cause Brief + *minimal safe YAML diff* |
 | **`daglet-finops`** | Pangkas tagihan runner (`tier-10x`/Rust) dan percepat PR | `.daglet/FINOPS_REPORT.md` + optimization diffs |
 | **`daglet-release`** | Terapkan Go/No-Go gate, SemVer tag, dan rencana rollback | `.daglet/RELEASE_CHECKLIST.md` (`READY`/`BLOCKED`) |
+| **`daglet-migrate`** | Migrasi antar GitLab CI, Jenkins, Bitbucket, dan GitHub Actions | `.daglet/MIGRATION_PLAN.md` + target workflows |
 
 ## Mulai Cepat
 
@@ -73,10 +74,12 @@ Panggil langsung di AI coding assistant kamu (Antigravity, Claude Code, Cursor, 
 /daglet                # Audit CI/CD -> GRAPH_REPORT.md + SECRETS_MATRIX.md + graf
 /daglet plan           # Audit + usulan diff workflow yang sudah diamankan
 /daglet generate       # Audit + tulis workflow SHA-pinned ke .daglet/workflows/
+/daglet diff           # Audit khusus perubahan workflow pada git diff / PR
 /daglet onboard        # Standarisasi repo tanpa CI + buat PIPELINE_RUNBOOK.md
 /daglet doctor         # Diagnosa build merah / gagal deploy dengan minimal safe diff
 /daglet finops         # Audit tier runner (1x/2x/10x) -> FINOPS_REPORT.md
 /daglet release        # Pre-release Go/No-Go gate -> RELEASE_CHECKLIST.md
+/daglet migrate        # Rencana & migrasi antar platform CI -> MIGRATION_PLAN.md
 ```
 
 ## Lisensi

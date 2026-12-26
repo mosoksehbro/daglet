@@ -1,7 +1,7 @@
 ---
 name: daglet
 description: Dynamic, security-hardened CI/CD knowledge graph & workflow architect for Web, Mobile, and Desktop repositories across any language.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # daglet — CI/CD Graph Architect
@@ -15,10 +15,12 @@ Detect the user's intent or subcommand (default: `audit`):
 - `/daglet` or `audit` -> Scan repo, build `daglet-graph.json`, generate `GRAPH_REPORT.md`, Mermaid diagram (and optional `graph.html`), and `SECRETS_MATRIX.md`.
 - `/daglet plan` -> Run `audit` + propose workflow diff without overwriting active `.github/workflows/*.yml`.
 - `/daglet generate` -> Run `audit` + write hardened workflow files to `.daglet/workflows/` (never overwrite active workflows silently without explicit confirmation).
+- `/daglet diff` -> Audit only changed CI/CD workflow files in the current git diff or PR and output a compact PR-comment summary (security rule delta + runner cost-tier delta).
 - `/daglet onboard` -> Route to `skills/daglet-onboard/SKILL.md`.
 - `/daglet doctor` -> Route to `skills/daglet-doctor/SKILL.md`.
 - `/daglet finops` -> Route to `skills/daglet-finops/SKILL.md`.
 - `/daglet release` -> Route to `skills/daglet-release/SKILL.md`.
+- `/daglet migrate` -> Route to `skills/daglet-migrate/SKILL.md`.
 
 ## 2. Step-by-Step Pipeline
 
@@ -69,3 +71,4 @@ When the user's request goes beyond core `audit`/`plan`/`generate`, route or cha
 - **CI failure / red build / deploy error** -> `skills/daglet-doctor/SKILL.md`
 - **Slow builds / high runner cost / matrix tuning** -> `skills/daglet-finops/SKILL.md`
 - **Pre-release gate / production readiness / rollback** -> `skills/daglet-release/SKILL.md`
+- **CI platform migration (GitLab / Jenkins / Bitbucket <-> GitHub Actions)** -> `skills/daglet-migrate/SKILL.md`

@@ -58,7 +58,7 @@ daglet/
 ├── schema/
 │   └── graph-schema.json        # JSON Schema contract for daglet-graph.json
 ├── rules/
-│   ├── global-rules.md          # SEC-01..08, OPT-01..04, REL-01..02
+│   ├── global-rules.md          # SEC-01..10, OPT-01..04, REL-01..02
 │   ├── web-rules.md             # WEB-01..05
 │   ├── mobile-rules.md          # MOB-01..04
 │   └── desktop-rules.md         # DESK-01..04
@@ -75,7 +75,8 @@ daglet/
 │   ├── daglet-onboard/SKILL.md  # CI/CD onboarding & standardization
 │   ├── daglet-doctor/SKILL.md   # Graph-aware failure triage & debugger
 │   ├── daglet-finops/SKILL.md   # Runner cost, tiering & build-speed optimizer
-│   └── daglet-release/SKILL.md  # Pre-release Go/No-Go gate & safe deployment
+│   ├── daglet-release/SKILL.md  # Pre-release Go/No-Go gate & safe deployment
+│   └── daglet-migrate/SKILL.md  # Cross-platform CI/CD migration planner
 └── examples/
     ├── ci-profile.example.yml   # Optional per-repo local configuration
     └── daglet-graph.example.json # Sample monorepo output graph
@@ -83,7 +84,7 @@ daglet/
 
 ## Companion Skills
 
-Four companion skills extend core `daglet` (`audit` / `plan` / `generate`) across **GitHub Actions, GitLab CI, Docker/VPS/Self-hosted, and Cloud Native (K8s, Cloud Run, Vercel)**:
+Five companion skills extend core `daglet` (`audit` / `plan` / `generate` / `diff`) across **GitHub Actions, GitLab CI, Docker/VPS/Self-hosted, and Cloud Native (K8s, Cloud Run, Vercel)**:
 
 | Skill | Use Case | Primary Output |
 | :--- | :--- | :--- |
@@ -91,6 +92,7 @@ Four companion skills extend core `daglet` (`audit` / `plan` / `generate`) acros
 | **`daglet-doctor`** | Triage red builds, flaky tests (Go/PHP/E2E), and deploy failures | Root-Cause Brief + minimal safe YAML diff |
 | **`daglet-finops`** | Cut runner bills (`tier-10x`/Rust) and speed up PRs | `.daglet/FINOPS_REPORT.md` + optimization diffs |
 | **`daglet-release`** | Enforce Go/No-Go gates, SemVer tags, and rollback plans | `.daglet/RELEASE_CHECKLIST.md` (`READY`/`BLOCKED`) |
+| **`daglet-migrate`** | Migrate between GitLab CI, Jenkins, Bitbucket, and GitHub Actions | `.daglet/MIGRATION_PLAN.md` + target workflows |
 
 ## Quick Start
 
@@ -108,10 +110,12 @@ Invoke directly in your AI coding assistant (Antigravity, Claude Code, Cursor, C
 /daglet                # Audit CI/CD -> GRAPH_REPORT.md + SECRETS_MATRIX.md + graph
 /daglet plan           # Audit + propose hardened workflow diffs
 /daglet generate       # Audit + write SHA-pinned workflows to .daglet/workflows/
+/daglet diff           # Audit only changed workflow files in git diff / PR
 /daglet onboard        # Standardize a repo with 0 workflows + PIPELINE_RUNBOOK.md
 /daglet doctor         # Diagnose a red build or failed deploy with minimal safe diff
 /daglet finops         # Audit runner tiers (1x/2x/10x) -> FINOPS_REPORT.md
 /daglet release        # Pre-release Go/No-Go gate -> RELEASE_CHECKLIST.md
+/daglet migrate        # Plan & scaffold CI migration -> MIGRATION_PLAN.md
 ```
 
 ## License
