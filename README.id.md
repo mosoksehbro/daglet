@@ -23,6 +23,23 @@ Prompt AI biasa membaca YAML mentah lalu menebak perbaikan, yang boros token dan
 3. **Rule Engine Deterministik (`SEC-*`, `OPT-*`, `REL-*`, `GATE-*`)**: Memeriksa pipeline terhadap aturan bernomor yang tegas (seperti SHA pinning 40 karakter `SEC-05`, anti script-injection `SEC-06`, pemetaan biaya runner `tier-1x`/`2x`/`10x`, dan integritas tag SemVer `GATE-05`).
 4. **Lazy-Loaded Platform Context**: Hanya memuat aturan dan adapter sesuai stack yang terdeteksi (Web/Backend, Mobile, Desktop, atau `GENERIC_ADAPTER`), sehingga hemat konteks LLM dan bebas *noise* dari platform lain.
 
+```mermaid
+flowchart TD
+  A["Input Repository (root hingga kedalaman 2)"] --> B["Security Guard (SEC-04 / SEC-08)<br/>Lewati .env, key, node_modules, vendor"]
+  B --> C["Progressive Discovery<br/>Deteksi Web, Mobile, Desktop, atau Generic"]
+  C --> D["Lazy-Load Rules & Adapters<br/>global-rules + aturan platform"]
+  D --> E["Normalisasi ke daglet-graph.json<br/>Nodes, Edges, Violations, Cost Tiers"]
+  E --> F1["GRAPH_REPORT.md + Mermaid / graph.html"]
+  E --> F2["SECRETS_MATRIX.md (hanya nama variabel)"]
+  E --> F3["YAML Hardened (.daglet/workflows/)"]
+  E --> G{"Routing Companion Skill"}
+  G -->|/daglet onboard| S1["daglet-onboard<br/>PIPELINE_RUNBOOK.md"]
+  G -->|/daglet doctor| S2["daglet-doctor<br/>Root-Cause Brief + diff"]
+  G -->|/daglet finops| S3["daglet-finops<br/>FINOPS_REPORT.md"]
+  G -->|/daglet release| S4["daglet-release<br/>RELEASE_CHECKLIST.md"]
+  G -->|/daglet migrate| S5["daglet-migrate<br/>MIGRATION_PLAN.md"]
+```
+
 ## Kenapa `daglet`?
 
 Di tim *multi-repo* maupun *monorepo*, biaya CI/CD dan waktu tunggu PR biasanya membengkak karena trigger tanpa filter, salah pilih tier runner (Windows `2x`, macOS `10x` dibanding Linux `1x`), serta YAML hasil *copy-paste* yang belum diamankan.

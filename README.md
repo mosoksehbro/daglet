@@ -23,6 +23,23 @@ Most AI prompts read raw YAML and guess fixes, which burns tokens and introduces
 3. **Deterministic Rule Engine (`SEC-*`, `OPT-*`, `REL-*`, `GATE-*`)**: Evaluates pipelines against explicit, numbered rules (e.g., 40-char SHA pinning `SEC-05`, anti script-injection `SEC-06`, runner cost tiering `tier-1x`/`2x`/`10x`, and SemVer tag integrity `GATE-05`), eliminating vague advice.
 4. **Lazy-Loaded Platform Context**: Loads only the rules and adapters matching the detected stack (Web/Backend, Mobile, Desktop, or `GENERIC_ADAPTER`), preserving LLM context window and preventing cross-platform rule noise.
 
+```mermaid
+flowchart TD
+  A["Repository Input (root to depth 2)"] --> B["Security Guard (SEC-04 / SEC-08)<br/>Skip .env, keys, node_modules, vendor"]
+  B --> C["Progressive Discovery<br/>Detect Web, Mobile, Desktop, or Generic"]
+  C --> D["Lazy-Load Matching Rules & Adapters<br/>global-rules + platform rules"]
+  D --> E["Normalize to daglet-graph.json<br/>Nodes, Edges, Violations, Cost Tiers"]
+  E --> F1["GRAPH_REPORT.md + Mermaid / graph.html"]
+  E --> F2["SECRETS_MATRIX.md (names only)"]
+  E --> F3["Hardened YAML (.daglet/workflows/)"]
+  E --> G{"Companion Skill Routing"}
+  G -->|/daglet onboard| S1["daglet-onboard<br/>PIPELINE_RUNBOOK.md"]
+  G -->|/daglet doctor| S2["daglet-doctor<br/>Root-Cause Brief + diff"]
+  G -->|/daglet finops| S3["daglet-finops<br/>FINOPS_REPORT.md"]
+  G -->|/daglet release| S4["daglet-release<br/>RELEASE_CHECKLIST.md"]
+  G -->|/daglet migrate| S5["daglet-migrate<br/>MIGRATION_PLAN.md"]
+```
+
 ## Why `daglet`?
 
 In multi-repo and monorepo setups, CI/CD costs and review delays usually come from unfiltered triggers, expensive runners (Windows `2x`, macOS `10x` vs Linux `1x`), and copied YAML with unpinned actions.
